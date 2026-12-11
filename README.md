@@ -38,10 +38,14 @@ pip install -r requirements.txt
 
 ## Usage
 
+All scripts support `-v`/`--verbose` and `-q`/`--quiet` flags to control output verbosity.
+
 To retrieve the `pageSlug` for every store product, run:
 ```bash
 python download_store_products.py
 ```
+Options: `--preset` (use preset GraphQL operation), `--include-dlc` (include DLC in search).
+
 Caveat: different store products can be associated with the same `pageSlug`, despite having different `title` values.
 
 To retrieve the `sandboxId` associated with every `pageSlug`, run:
@@ -57,6 +61,29 @@ python download_game_ratings.py
 To export trimmed results to JSON and CSV, run:
 ```bash
 python export_results.py
+```
+
+### Configuration
+
+Settings can be customized via environment variables:
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `EGS_GRAPHQL_SUBDOMAIN` | `graphql` | GraphQL API subdomain |
+| `EGS_COUNTRY` | `FR` | Country code for store queries |
+| `EGS_LOCALE` | `en` | Locale for API requests |
+| `EGS_CATEGORY` | `games/edition/base` | Product category filter |
+| `EGS_NUM_GAMES_PER_QUERY` | `40` | Number of games per API query |
+| `EGS_SAVE_EVERY` | `60` | Save progress every N items |
+| `EGS_REQUEST_DELAY` | `0.5` | Delay between API requests (seconds) |
+| `EGS_MAX_RETRIES` | `3` | Maximum retry attempts for failed requests |
+| `EGS_RETRY_BACKOFF_BASE` | `2.0` | Exponential backoff base for retries |
+
+### Testing
+
+Run the test suite with:
+```bash
+python -m pytest tests/ -v
 ```
 
 Alternatively:
