@@ -1,7 +1,9 @@
+from typing import Any, Optional
+
 from src.api import send_post_request_to_api
 
 
-def get_params_to_query_sandbox_id(page_slug):
+def get_params_to_query_sandbox_id(page_slug: str) -> dict[str, Any]:
     params = {
         "operationName": "getMappingByPageSlug",
         "variables": {"pageSlug": page_slug, "locale": "en"},
@@ -16,11 +18,11 @@ def get_params_to_query_sandbox_id(page_slug):
     return params
 
 
-def to_sandbox_id(page_slug, verbose=True):
+def to_sandbox_id(page_slug: str, verbose: bool = True) -> Optional[str]:
     params = get_params_to_query_sandbox_id(page_slug)
     data = send_post_request_to_api(params, verbose=verbose)
     try:
         sandbox_id = data["data"]["StorePageMapping"]["mapping"]["sandboxId"]
-    except (TypeError, KeyError) as e:
+    except (TypeError, KeyError):
         sandbox_id = None
     return sandbox_id

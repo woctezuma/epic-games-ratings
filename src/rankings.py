@@ -1,8 +1,12 @@
+from typing import Any
+
 from src.bayes_ratings import compute_prior, compute_bayes_rating
 from src.disk_utils import get_ranking_fname
 
 
-def aggregate_ranking(sandbox_ids_dict, game_ratings):
+def aggregate_ranking(
+    sandbox_ids_dict: dict[str, str], game_ratings: dict[str, dict[str, Any]]
+) -> list[dict[str, Any]]:
     ranking = list()
 
     prior = compute_prior(game_ratings)
@@ -26,11 +30,11 @@ def aggregate_ranking(sandbox_ids_dict, game_ratings):
     return ranking
 
 
-def sort_ranking(ranking):
+def sort_ranking(ranking: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return sorted(ranking, key=lambda x: x["bayes_rating"], reverse=True)
 
 
-def export_ranking_to_csv(ranking):
+def export_ranking_to_csv(ranking: list[dict[str, Any]]) -> None:
     with open(get_ranking_fname(), "w", encoding="utf8") as f:
         f.write("Game slug,Epic Games rating,Number of raters, Bayes rating\n")
         for entry in sort_ranking(ranking):
