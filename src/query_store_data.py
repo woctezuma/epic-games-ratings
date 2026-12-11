@@ -1,16 +1,21 @@
+from typing import Any
+
 from src.api import send_post_request_to_api
-
+from src.config import DEFAULT_CONFIG
 from src.cursor_utils import get_num_games_per_query
+from src.logger import setup_logger
+
+logger = setup_logger()
 
 
-def get_params_to_query_store_data(cursor, include_dlc=False):
+def get_params_to_query_store_data(cursor: int, include_dlc: bool = False) -> dict[str, Any]:
     step = get_num_games_per_query()
 
     params = {
         "operationName": "searchStoreQuery",
         "variables": {
-            "category": "games/edition/base",
-            "country": "FR",
+            "category": DEFAULT_CONFIG.category,
+            "country": DEFAULT_CONFIG.country,
             "start": cursor,
             "count": step,
         },
@@ -28,13 +33,15 @@ def get_params_to_query_store_data(cursor, include_dlc=False):
     return params
 
 
-def get_json_data_to_query_store_data(cursor, include_dlc=False, verbose=True):
+def get_json_data_to_query_store_data(
+    cursor: int, include_dlc: bool = False, verbose: bool = True
+) -> dict[str, str]:
     step = get_num_games_per_query()
 
     if include_dlc:
         category_str = ""
     else:
-        category_str = 'category: "games/edition/base", '
+        category_str = f'category: "{DEFAULT_CONFIG.category}", '
 
     prefix = "{Catalog {searchStore"
     param_str = f"({category_str}start: {cursor}, count: {step})"
@@ -45,14 +52,16 @@ def get_json_data_to_query_store_data(cursor, include_dlc=False, verbose=True):
     query = prefix + param_str + content_str + suffix
 
     if verbose:
-        print(f"Query: {query}")
+        logger.info(f"Query: {query}")
 
     json_data = {"query": query}
 
     return json_data
 
 
-def to_store_data(cursor, use_preset_operation=False, include_dlc=False, verbose=True):
+def to_store_data(
+    cursor: int, use_preset_operation: bool = False, include_dlc: bool = False, verbose: bool = True
+) -> dict[str, Any]:
     if use_preset_operation:
         params = get_params_to_query_store_data(cursor, include_dlc=include_dlc)
         data = send_post_request_to_api(params, verbose=verbose)

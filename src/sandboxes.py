@@ -1,15 +1,27 @@
-from src.disk_utils import get_duplicate_sandbox_ids_fname
-from src.disk_utils import save_json, get_sandbox_ids_fname, safe_load_json
+from typing import Iterable, Optional
+
+from src.config import DEFAULT_CONFIG
+from src.disk_utils import (
+    get_duplicate_sandbox_ids_fname,
+    save_json,
+    get_sandbox_ids_fname,
+    safe_load_json,
+)
+from src.logger import setup_logger
 from src.query_sandbox_id import to_sandbox_id
 
+logger = setup_logger()
 
-def is_a_valid_sandbox_id(sandbox_id):
+
+def is_a_valid_sandbox_id(sandbox_id: Optional[str]) -> bool:
     is_valid = bool(sandbox_id is not None)
 
     return is_valid
 
 
-def download_sandbox_ids_dict(slugs, save_every=60, verbose=True):
+def download_sandbox_ids_dict(
+    slugs: Iterable[str], save_every: int = DEFAULT_CONFIG.save_every, verbose: bool = True
+) -> dict[str, Optional[str]]:
     sandbox_ids_dict = load_sandbox_ids_dict()
     duplicate_sandbox_ids_dict = load_duplicate_sandbox_ids_dict()
 
@@ -23,7 +35,7 @@ def download_sandbox_ids_dict(slugs, save_every=60, verbose=True):
         id = to_sandbox_id(s, verbose=verbose)
 
         if verbose and id is not None:
-            print(f"{s} -> {id}")
+            logger.info(f"{s} -> {id}")
 
         if id not in sandbox_ids_dict.values() or s in sandbox_ids_dict:
             sandbox_ids_dict[s] = id
@@ -34,21 +46,21 @@ def download_sandbox_ids_dict(slugs, save_every=60, verbose=True):
             save_json(sandbox_ids_dict, get_sandbox_ids_fname())
             save_json(duplicate_sandbox_ids_dict, get_duplicate_sandbox_ids_fname())
             if verbose:
-                print(f"Saving {iter}/{len(slugs)}")
+                logger.info(f"Saving {iter}/{len(slugs)}")
 
     save_json(sandbox_ids_dict, get_sandbox_ids_fname())
     save_json(duplicate_sandbox_ids_dict, get_duplicate_sandbox_ids_fname())
     if verbose:
-        print(f"Finally saving {iter}/{len(slugs)}")
+        logger.info(f"Finally saving {iter}/{len(slugs)}")
 
     return sandbox_ids_dict
 
 
-def load_sandbox_ids_dict():
+def load_sandbox_ids_dict() -> dict[str, Optional[str]]:
     sandbox_ids_dict = safe_load_json(get_sandbox_ids_fname())
     return sandbox_ids_dict
 
 
-def load_duplicate_sandbox_ids_dict():
+def load_duplicate_sandbox_ids_dict() -> dict[str, str]:
     sandbox_ids_dict = safe_load_json(get_duplicate_sandbox_ids_fname())
     return sandbox_ids_dict
