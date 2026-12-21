@@ -46,7 +46,7 @@ def download_game_ratings(
 
     save_json(game_ratings, get_game_ratings_fname())
     if verbose:
-        logger.info(f"Finally saving {iter}/{len(sandbox_ids)}")
+        logger.info(f"Finally saving {len(sandbox_ids)}/{len(sandbox_ids)}")
 
     return game_ratings
 

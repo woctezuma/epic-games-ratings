@@ -1,12 +1,13 @@
 from typing import Any, Optional
 
 from src.api import send_post_request_to_api
+from src.config import DEFAULT_CONFIG
 
 
 def get_params_to_query_game_rating(sandbox_id: str) -> dict[str, Any]:
     params = {
         "operationName": "getProductResult",
-        "variables": {"sandboxId": sandbox_id, "locale": "en"},
+        "variables": {"sandboxId": sandbox_id, "locale": DEFAULT_CONFIG.locale},
         "extensions": {
             "persistedQuery": {
                 "version": 1,

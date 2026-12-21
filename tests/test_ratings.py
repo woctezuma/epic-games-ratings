@@ -1,4 +1,4 @@
-from src.ratings import has_a_valid_field_value, is_a_valid_rating
+from src.ratings import download_game_ratings, has_a_valid_field_value, is_a_valid_rating
 
 
 class TestHasAValidFieldValue:
@@ -34,3 +34,13 @@ class TestIsAValidRating:
     def test_none_values(self):
         rating = {"averageRating": None, "ratingCount": None}
         assert is_a_valid_rating(rating) is False
+
+
+class TestDownloadGameRatings:
+    def test_empty_input(self, monkeypatch):
+        monkeypatch.setattr("src.ratings.load_game_ratings", lambda: {})
+        monkeypatch.setattr("src.ratings.save_json", lambda *args: None)
+
+        result = download_game_ratings([], verbose=True)
+
+        assert result == {}

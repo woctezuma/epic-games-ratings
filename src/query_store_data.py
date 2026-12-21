@@ -16,6 +16,7 @@ def get_params_to_query_store_data(cursor: int, include_dlc: bool = False) -> di
         "variables": {
             "category": DEFAULT_CONFIG.category,
             "country": DEFAULT_CONFIG.country,
+            "locale": DEFAULT_CONFIG.locale,
             "start": cursor,
             "count": step,
         },
@@ -44,7 +45,9 @@ def get_json_data_to_query_store_data(
         category_str = f'category: "{DEFAULT_CONFIG.category}", '
 
     prefix = "{Catalog {searchStore"
-    param_str = f"({category_str}start: {cursor}, count: {step})"
+    param_str = (
+        f"({category_str}locale: \"{DEFAULT_CONFIG.locale}\", start: {cursor}, count: {step})"
+    )
     slug_str = 'productSlug offerMappings {pageSlug} catalogNs {mappings(pageType: "productHome") {pageSlug}}'
     content_str = "{ paging {count total} elements {title urlSlug " + slug_str + " } }"
     suffix = "}}"

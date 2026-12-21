@@ -27,12 +27,17 @@ def send_post_request_to_api(
         try:
             time.sleep(delay)
             r = requests.post(url, json=json_data, timeout=30)
+            if r.status_code == 429 or 500 <= r.status_code < 600:
+                r.raise_for_status()
             return to_data(r, verbose=verbose)
         except requests.exceptions.RequestException as e:
-            wait_time = backoff_base ** attempt
-            if verbose:
-                logger.warning(f"Request failed (attempt {attempt + 1}/{max_retries}): {e}. Retrying in {wait_time:.1f}s...")
             if attempt < max_retries - 1:
+                wait_time = backoff_base ** attempt
+                if verbose:
+                    logger.warning(
+                        f"Request failed (attempt {attempt + 1}/{max_retries}): {e}. "
+                        f"Retrying in {wait_time:.1f}s..."
+                    )
                 time.sleep(wait_time)
             else:
                 if verbose:

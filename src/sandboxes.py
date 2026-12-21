@@ -29,7 +29,9 @@ def download_sandbox_ids_dict(
     for iter, s in enumerate(slugs, start=1):
         if s in sandbox_ids_dict and is_a_valid_sandbox_id(sandbox_ids_dict[s]):
             continue
-        if s in duplicate_sandbox_ids_dict:
+        if s in duplicate_sandbox_ids_dict and is_a_valid_sandbox_id(
+            duplicate_sandbox_ids_dict[s]
+        ):
             continue
 
         id = to_sandbox_id(s, verbose=verbose)
@@ -37,10 +39,11 @@ def download_sandbox_ids_dict(
         if verbose and id is not None:
             logger.info(f"{s} -> {id}")
 
-        if id not in sandbox_ids_dict.values() or s in sandbox_ids_dict:
-            sandbox_ids_dict[s] = id
-        else:
+        if id is not None and id in sandbox_ids_dict.values() and s not in sandbox_ids_dict:
             duplicate_sandbox_ids_dict[s] = id
+        else:
+            sandbox_ids_dict[s] = id
+            duplicate_sandbox_ids_dict.pop(s, None)
 
         if iter % save_every == 0:
             save_json(sandbox_ids_dict, get_sandbox_ids_fname())
@@ -51,7 +54,7 @@ def download_sandbox_ids_dict(
     save_json(sandbox_ids_dict, get_sandbox_ids_fname())
     save_json(duplicate_sandbox_ids_dict, get_duplicate_sandbox_ids_fname())
     if verbose:
-        logger.info(f"Finally saving {iter}/{len(slugs)}")
+        logger.info(f"Finally saving {len(slugs)}/{len(slugs)}")
 
     return sandbox_ids_dict
 
@@ -61,6 +64,6 @@ def load_sandbox_ids_dict() -> dict[str, Optional[str]]:
     return sandbox_ids_dict
 
 
-def load_duplicate_sandbox_ids_dict() -> dict[str, str]:
+def load_duplicate_sandbox_ids_dict() -> dict[str, Optional[str]]:
     sandbox_ids_dict = safe_load_json(get_duplicate_sandbox_ids_fname())
     return sandbox_ids_dict
