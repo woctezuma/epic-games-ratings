@@ -23,7 +23,11 @@ class TestExtractNumGames:
 class TestComputeNumQueries:
     def test_exact_division(self):
         store_data = {"paging": {"count": 40, "total": 400}}
-        assert compute_num_queries(store_data) == 11
+        assert compute_num_queries(store_data) == 10
+
+    def test_zero_total(self):
+        store_data = {"paging": {"count": 0, "total": 0}}
+        assert compute_num_queries(store_data) == 1
 
     def test_partial_page(self):
         store_data = {"paging": {"count": 40, "total": 401}}

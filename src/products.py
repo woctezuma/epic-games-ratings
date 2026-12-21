@@ -1,4 +1,5 @@
 import glob
+import pathlib
 from typing import Any, Optional
 
 from src.cursor_utils import compute_cursor, compute_num_queries
@@ -33,21 +34,26 @@ def download_store_data(
         )
         save_json(store_data, get_store_data_fname(iter_no))
 
+    for chunk_no in infer_chunk_indices():
+        if chunk_no >= num_queries:
+            pathlib.Path(get_store_data_fname(chunk_no)).unlink(missing_ok=True)
+
     return num_queries
 
 
 def load_slugs_dict(
     num_chunks: Optional[int] = None, keyword: str = "pageSlug", verbose: bool = True
 ) -> dict[str, set[str]]:
-    if num_chunks is None:
-        num_chunks = infer_num_chunks()
+    chunk_indices = (
+        infer_chunk_indices() if num_chunks is None else list(range(num_chunks))
+    )
 
     slugs_dict: dict[str, set[str]] = dict()
 
     if verbose:
-        logger.info(f"Loading store data which was saved in {num_chunks} chunks.")
+        logger.info(f"Loading store data which was saved in {len(chunk_indices)} chunks.")
 
-    for chunk_no in range(num_chunks):
+    for chunk_no in chunk_indices:
         store_data = load_json(get_store_data_fname(chunk_no))
         for e in store_data["elements"]:
             title = e["title"]
@@ -77,6 +83,16 @@ def load_slugs_dict(
     return slugs_dict
 
 
+def infer_chunk_indices() -> list[int]:
+    chunk_indices: list[int] = []
+    for fname in glob.glob(get_store_data_fname("*")):
+        stem = pathlib.Path(fname).stem
+        try:
+            chunk_indices.append(int(stem.removeprefix("store_data_")))
+        except ValueError:
+            continue
+    return sorted(chunk_indices)
+
+
 def infer_num_chunks() -> int:
-    fnames = glob.glob(get_store_data_fname("*"))
-    return len(fnames)
+    return len(infer_chunk_indices())

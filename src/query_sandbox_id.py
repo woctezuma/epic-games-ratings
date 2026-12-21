@@ -1,12 +1,13 @@
 from typing import Any, Optional
 
 from src.api import send_post_request_to_api
+from src.config import DEFAULT_CONFIG
 
 
 def get_params_to_query_sandbox_id(page_slug: str) -> dict[str, Any]:
     params = {
         "operationName": "getMappingByPageSlug",
-        "variables": {"pageSlug": page_slug, "locale": "en"},
+        "variables": {"pageSlug": page_slug, "locale": DEFAULT_CONFIG.locale},
         "extensions": {
             "persistedQuery": {
                 "version": 1,

@@ -17,5 +17,6 @@ def extract_num_games(store_data: dict[str, Any]) -> int:
 
 def compute_num_queries(store_data: dict[str, Any]) -> int:
     num_games = extract_num_games(store_data)
-    num_queries = int(num_games / get_num_games_per_query()) + 1
+    step = get_num_games_per_query()
+    num_queries = max(1, (num_games + step - 1) // step)
     return num_queries
